@@ -23,8 +23,8 @@
 # log_format json. Without json_output the agent gets prose it cannot decode.
 json_output: true
 
-# Puts the rendered alert text in the "output" field, which the Wazuh rules
-# surface as $(output) in their descriptions.
+# Puts the rendered alert text in the "output" field (data.output in the alert).
+# Rule descriptions show only a few output_fields, not the whole text again.
 json_include_output_property: true
 
 # Exposes the rule's tags (MITRE IDs among them) as a "tags" array.

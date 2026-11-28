@@ -162,4 +162,30 @@
     <group>laurel,bpf_probe,</group>
   </rule>
 
+  <!-- systemd-tmpfiles-clean (daily timer) walks /var/log with O_PATH opens.
+       O_PATH (0x200000 in the flags arg) yields a handle without read or write
+       access. Only openat by systemd-tmpfiles: deletions are separate unlinkat
+       events (e.g. from a malicious tmpfiles.d age rule) and still hit 223110.
+       Outside audit_tampering so it does not feed 223351. -->
+  <rule id="224015" level="3">
+    <if_sid>223110</if_sid>
+    <field name="SYSCALL.exe" type="pcre2">^(?:/usr)?/bin/systemd-tmpfiles$</field>
+    <field name="SYSCALL.syscall" type="pcre2">^257$</field>
+    <field name="SYSCALL.ARGV" type="pcre2">^\["[^"]*", "[^"]*", "0x[0-9a-f]*[2367abef][0-9a-f]{5}"</field>
+    <description>LAUREL: audit log directory traversed (O_PATH) by systemd-tmpfiles (whitelisted).</description>
+    <group>laurel,audit_access,</group>
+  </rule>
+
+  <!-- The systemd user manager also creates socket (and FIFO) nodes in its
+       private tmpfs at login. No device access. Pinned to systemd: mkfifo from a
+       shell (named-pipe reverse shell) still hits 223272. Level 0 keeps it out of
+       the 223353 count. -->
+  <rule id="224016" level="0">
+    <if_sid>223272</if_sid>
+    <field name="SYSCALL.exe" type="pcre2">^(?:/usr)?/lib/systemd/systemd$</field>
+    <match type="pcre2">\{(?=[^{}]*"nametype":"CREATE")(?=[^{}]*"mode":"0o(?:14|1)[0-7]{4}")[^{}]*\}</match>
+    <description>LAUREL: socket/FIFO node created by systemd user manager (whitelisted).</description>
+    <group>laurel,special_file,</group>
+  </rule>
+
 </group>

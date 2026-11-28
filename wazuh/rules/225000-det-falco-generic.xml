@@ -60,7 +60,7 @@
   <rule id="225110" level="14">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Reverse shell connection from shell binary$</field>
-    <description>Falco: shell binary opened an outbound connection, PROBABLE REVERSE SHELL. $(output)</description>
+    <description>Falco: shell binary opened an outbound connection, PROBABLE REVERSE SHELL: $(output_fields.proc.name) to $(output_fields.fd.sip):$(output_fields.fd.sport), user $(output_fields.user.loginname).</description>
     <group>falco,command_and_control,reverse_shell,</group>
     <mitre>
       <id>T1059</id>
@@ -73,7 +73,7 @@
   <rule id="225111" level="14">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Standard stream redirected to network connection$</field>
-    <description>Falco: stdio redirected onto a network socket, PROBABLE REVERSE SHELL. $(output)</description>
+    <description>Falco: stdio redirected onto a network socket, PROBABLE REVERSE SHELL: $(output_fields.proc.name) to $(output_fields.fd.sip):$(output_fields.fd.sport), user $(output_fields.user.name).</description>
     <group>falco,command_and_control,reverse_shell,</group>
     <mitre>
       <id>T1059</id>
@@ -83,7 +83,7 @@
   <rule id="225113" level="13">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Process launched from world-writable directory$</field>
-    <description>Falco: binary executed from /tmp, /var/tmp or /dev/shm, possible dropped payload. $(output)</description>
+    <description>Falco: binary executed from /tmp, /var/tmp or /dev/shm, possible dropped payload: $(output_fields.proc.exepath), parent $(output_fields.proc.pname), user $(output_fields.user.loginname).</description>
     <group>falco,execution,</group>
     <mitre>
       <id>T1059</id>
@@ -97,7 +97,7 @@
   <rule id="225114" level="13">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Polkit privilege escalation attempt$</field>
-    <description>Falco: pkexec or dbus-send run by a non-root user, possible PwnKit or polkit bypass. $(output)</description>
+    <description>Falco: pkexec or dbus-send run by a non-root user, possible PwnKit or polkit bypass: $(output_fields.proc.name), user $(output_fields.user.loginname).</description>
     <group>falco,privilege_escalation,exploit,</group>
     <mitre>
       <id>T1068</id>
@@ -110,7 +110,7 @@
   <rule id="225115" level="14">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Library preload file modified$</field>
-    <description>Falco: ld.so.preload modified, HIGH RISK library injection or rootkit vector. $(output)</description>
+    <description>Falco: ld.so.preload modified, HIGH RISK library injection or rootkit vector: file=$(output_fields.fd.name) path=$(output_fields.evt.arg.path) by $(output_fields.proc.name), user $(output_fields.user.name).</description>
     <group>falco,persistence,rootkit,</group>
     <mitre>
       <id>T1574.006</id>
@@ -124,7 +124,7 @@
   <rule id="225118" level="10">
     <if_sid>225115</if_sid>
     <match type="pcre2" negate="yes">"(?:fd\.name|evt\.arg\.path)":"/etc/ld\.so\.preload"</match>
-    <description>Falco: dynamic linker config (/etc/ld.so*) modified. $(output)</description>
+    <description>Falco: dynamic linker config (/etc/ld.so*) modified: file=$(output_fields.fd.name) path=$(output_fields.evt.arg.path) by $(output_fields.proc.name), user $(output_fields.user.name).</description>
     <group>falco,persistence,</group>
     <mitre>
       <id>T1574.006</id>
@@ -136,7 +136,7 @@
   <rule id="225116" level="14">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Security sensor configuration modified$</field>
-    <description>Falco: sensor configuration modified (Falco, auditd, LAUREL or Wazuh agent). $(output)</description>
+    <description>Falco: sensor configuration modified (Falco, auditd, LAUREL or Wazuh agent): file=$(output_fields.fd.name) path=$(output_fields.evt.arg.path) by $(output_fields.proc.name), user $(output_fields.user.loginname).</description>
     <group>falco,sensor_tampering,</group>
     <mitre>
       <id>T1562.001</id>
@@ -146,7 +146,7 @@
   <rule id="225117" level="14">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Security sensor service stopped$</field>
-    <description>Falco: command run to stop, disable or kill a security sensor. $(output)</description>
+    <description>Falco: command run to stop, disable or kill a security sensor: $(output_fields.proc.name), parent $(output_fields.proc.pname), user $(output_fields.user.loginname).</description>
     <group>falco,sensor_tampering,</group>
     <mitre>
       <id>T1562.001</id>
@@ -162,7 +162,7 @@
   <rule id="225130" level="10">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: SSH private key read by unexpected process$</field>
-    <description>Falco: SSH private key or host key read by an unexpected process. $(output)</description>
+    <description>Falco: SSH private key or host key read by an unexpected process: $(output_fields.fd.name) by $(output_fields.proc.name), user $(output_fields.user.loginname).</description>
     <group>falco,credential_access,</group>
     <mitre>
       <id>T1552.004</id>
@@ -174,7 +174,7 @@
   <rule id="225131" level="10">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Setuid or setgid bit set on file$</field>
-    <description>Falco: setuid or setgid bit set on a file, possible persistent backdoor. $(output)</description>
+    <description>Falco: setuid or setgid bit set on a file, possible persistent backdoor: mode $(output_fields.evt.arg.mode) by $(output_fields.proc.name), user $(output_fields.user.loginname).</description>
     <group>falco,persistence,</group>
     <mitre>
       <id>T1548.001</id>
@@ -187,7 +187,7 @@
   <rule id="225132" level="12">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: eBPF program loaded$</field>
-    <description>Falco: eBPF program loaded by an unexpected process, possible eBPF rootkit. $(output)</description>
+    <description>Falco: eBPF program loaded by an unexpected process, possible eBPF rootkit: $(output_fields.proc.exepath), parent $(output_fields.proc.pname), user $(output_fields.user.loginname).</description>
     <group>falco,defense_evasion,sensor_tampering,</group>
     <mitre>
       <id>T1562</id>
@@ -198,7 +198,7 @@
   <rule id="225133" level="10">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Shell history tampered$</field>
-    <description>Falco: shell history cleared, truncated or redirected, anti-forensic cleanup. $(output)</description>
+    <description>Falco: shell history cleared, truncated or redirected, anti-forensic cleanup: $(output_fields.proc.name), user $(output_fields.user.loginname).</description>
     <group>falco,defense_evasion,</group>
     <mitre>
       <id>T1070.003</id>
@@ -208,7 +208,7 @@
   <rule id="225134" level="10">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Tunnel or bind shell tool executed$</field>
-    <description>Falco: netcat, socat or a tunnelling client executed. $(output)</description>
+    <description>Falco: netcat, socat or a tunnelling client executed: $(output_fields.proc.name), parent $(output_fields.proc.pname), user $(output_fields.user.loginname).</description>
     <group>falco,command_and_control,</group>
     <mitre>
       <id>T1059</id>
@@ -242,7 +242,7 @@
   <rule id="225141" level="13">
     <if_sid>225100</if_sid>
     <field name="rule">^Run shell untrusted$</field>
-    <description>Falco: shell spawned below a non-shell application, possible remote code execution. $(output)</description>
+    <description>Falco: shell spawned below a non-shell application, possible remote code execution: $(output_fields.proc.name) below $(output_fields.proc.pname), user $(output_fields.user.name).</description>
     <group>falco,execution,web_shell,</group>
     <mitre>
       <id>T1059</id>
@@ -257,7 +257,7 @@
   <rule id="225140" level="10">
     <if_sid>225100</if_sid>
     <field name="rule">^Read sensitive file untrusted$</field>
-    <description>Falco: sensitive credential file read by an untrusted process. $(output)</description>
+    <description>Falco: sensitive credential file read by an untrusted process: $(output_fields.fd.name) by $(output_fields.proc.name), user $(output_fields.user.name).</description>
     <group>falco,credential_access,</group>
     <mitre>
       <id>T1003</id>
@@ -277,7 +277,7 @@
   <rule id="225150" level="3">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Interactive command executed on terminal$</field>
-    <description>Falco: interactive command executed on a terminal. $(output)</description>
+    <description>Falco: interactive command executed on a terminal: $(output_fields.proc.exepath), user $(output_fields.user.loginname).</description>
     <group>falco,execution,interactive,</group>
     <mitre>
       <id>T1059</id>
@@ -287,7 +287,7 @@
   <rule id="225151" level="3">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Reconnaissance tool executed$</field>
-    <description>Falco: host enumeration tool executed. $(output)</description>
+    <description>Falco: host enumeration tool executed: $(output_fields.proc.name), parent $(output_fields.proc.pname), user $(output_fields.user.loginname).</description>
     <group>falco,reconnaissance,</group>
     <mitre>
       <id>T1082</id>
@@ -298,7 +298,7 @@
   <rule id="225152" level="3">
     <if_sid>225100</if_sid>
     <field name="rule">^Wazuh: Data transfer tool executed$</field>
-    <description>Falco: data transfer or encoding tool executed. $(output)</description>
+    <description>Falco: data transfer or encoding tool executed: $(output_fields.proc.name), parent $(output_fields.proc.pname), user $(output_fields.user.loginname).</description>
     <group>falco,exfiltration,</group>
     <mitre>
       <id>T1048</id>
@@ -373,21 +373,21 @@
   <rule id="225380" level="3">
     <if_sid>225100</if_sid>
     <field name="priority">^Notice$|^Informational$|^Debug$</field>
-    <description>Falco ($(priority)): $(output)</description>
+    <description>Falco ($(priority)): $(rule).</description>
     <group>falco,falco_upstream,</group>
   </rule>
 
   <rule id="225381" level="8">
     <if_sid>225100</if_sid>
     <field name="priority">^Warning$|^Error$</field>
-    <description>Falco ($(priority)): $(output)</description>
+    <description>Falco ($(priority)): $(rule).</description>
     <group>falco,falco_upstream,</group>
   </rule>
 
   <rule id="225382" level="12">
     <if_sid>225100</if_sid>
     <field name="priority">^Critical$|^Alert$|^Emergency$</field>
-    <description>Falco ($(priority)): $(output)</description>
+    <description>Falco ($(priority)): $(rule).</description>
     <group>falco,falco_upstream,</group>
   </rule>
 
