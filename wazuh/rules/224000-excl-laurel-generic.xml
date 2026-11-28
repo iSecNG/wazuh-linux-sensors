@@ -116,4 +116,50 @@
     <group>laurel,package_mgmt,</group>
   </rule>
 
+  <!-- FIM scans hash /etc/ssl/private and /etc/pki (ssl_keys watches) on every
+       pass. Pinned to the kernel-reported exe; key access by anything else
+       still hits 223166 at level 10. -->
+  <rule id="224011" level="0">
+    <if_sid>223166</if_sid>
+    <field name="SYSCALL.exe" type="pcre2">^/var/ossec/bin/wazuh-syscheckd$</field>
+    <description>LAUREL: SSL/TLS key access by wazuh-syscheckd FIM scan (whitelisted).</description>
+    <group>laurel,fim_access,</group>
+  </rule>
+
+  <!-- sshd, agetty (console prompt at boot) and login record every login/logout
+       in wtmp/utmp/lastlog and failed ones in btmp. Trace at level 3. Writes by
+       any other exe, and login.defs changes (same key), still hit 223172 at level 8. -->
+  <rule id="224012" level="3">
+    <if_sid>223172</if_sid>
+    <field name="SYSCALL.exe" type="pcre2">^(?:/usr/sbin/sshd|/usr/lib/openssh/sshd-session|/usr/libexec/openssh/sshd-session|(?:/usr)?/sbin/agetty|(?:/usr)?/bin/login)$</field>
+    <field name="PATH" type="pcre2">"/(?:var/)?run/utmp"|"/var/log/(?:wtmp|btmp|lastlog)"</field>
+    <description>LAUREL: login tracking file updated by a login service (sshd, agetty, login).</description>
+    <group>laurel,login_tracking,</group>
+  </rule>
+
+  <!-- Char device 0:0 is an overlayfs whiteout: no driver behind it, and since
+       Linux 5.8 unprivileged users may create it (systemd user manager at login,
+       podman/buildah/docker builds). Matched on the CREATE path record, so it works
+       for mknod and mknodat on any arch. Real device nodes still hit 223272;
+       level 0 also keeps whiteouts out of the 223353 count. -->
+  <rule id="224013" level="0">
+    <if_sid>223272</if_sid>
+    <match type="pcre2">\{(?=[^{}]*"nametype":"CREATE")(?=[^{}]*"mode":"0o2[0-7]{4}")(?=[^{}]*"rdev":"00:00")[^{}]*\}</match>
+    <description>LAUREL: overlayfs whiteout (char 0:0) created (whitelisted).</description>
+    <group>laurel,whiteout,</group>
+  </rule>
+
+  <!-- The per-user systemd manager (user@UID) inherits the login's auid, so its
+       BPF feature probes at every login match 223194. With unprivileged BPF
+       disabled (Ubuntu default) they fail with EPERM and load nothing. Failed
+       calls by systemd only; successful loads and other exes still hit 223194.
+       Outside sensor_tampering/audit_tampering so they do not feed 225302/223351. -->
+  <rule id="224014" level="0">
+    <if_sid>223194</if_sid>
+    <field name="SYSCALL.exe" type="pcre2">^(?:/usr)?/lib/systemd/systemd$</field>
+    <field name="SYSCALL.success" type="pcre2">^no$</field>
+    <description>LAUREL: failed BPF probe by systemd user manager (whitelisted).</description>
+    <group>laurel,bpf_probe,</group>
+  </rule>
+
 </group>
